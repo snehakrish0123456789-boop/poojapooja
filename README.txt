@@ -1,10 +1,10 @@
 Video frame sequence
 
-Source: gemini_generated_video_2c5fdf43.mp4
-Frames: 240
-Frame rate: 24 FPS
+Source video: gemini_generated_video_10102628.mp4
+Frame count: 240
+Frame rate: 24 frames per second
 Resolution: 1280 x 720
-Duration: approximately 10.03 seconds
-Format: sequential high-quality JPEG images
+Duration: 10.00 seconds
 
-To recreate the video in order, display the images sequentially at 24 frames per second.
+Frames are numbered in playback order. Use frame_0001.jpg through frame_0240.jpg
+at 24 fps to reproduce the original timing as a smooth image sequence.
