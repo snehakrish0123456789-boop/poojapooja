@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zumba — Feel the Beat</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #080314;
+    --pink: #ff2cdf;
+    --purple: #9b3bff;
+    --blue: #2d7dff;
+    --cyan: #24c6ff;
+    --text: #ffffff;
+    --muted: #e3d6fa;
+    --glass: rgba(10, 4, 24, 0.48);
+    --glass-hover: rgba(20, 6, 44, 0.64);
+    --border: rgba(235, 130, 255, 0.38);
+    --border-bright: rgba(255, 76, 232, 0.85);
+    --center-lane: clamp(320px, 31vw, 440px);
+  }
+
+  html {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: #080314;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Full-Screen 16:9 Video Animation Background Below Fixed Header */
+  .animation-backdrop {
+    position: fixed;
+    inset: 0;
+    padding-top: 68px;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #070212;
+  }
+
+  #canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: url(#faceSharpen) contrast(1.03);
+  }
+
+  .page-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* Navbar (Crisp, No Blur) */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background: linear-gradient(90deg, rgba(26, 5, 38, 0.94), rgba(9, 3, 22, 0.94), rgba(6, 16, 46, 0.94));
+    border-bottom: 1px solid rgba(255, 118, 244, 0.28);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    font-style: italic;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    color: var(--pink);
+    filter: drop-shadow(0 0 10px rgba(255, 44, 223, 0.85));
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-links a {
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: #fff;
+    text-shadow: 0 0 12px rgba(255, 76, 232, 0.8);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.74rem 1.4rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-gradient {
+    background: linear-gradient(90deg, var(--pink) 0%, var(--purple) 50%, var(--blue) 100%);
+    box-shadow: 0 0 24px rgba(255, 44, 223, 0.55);
+  }
+
+  .btn-gradient:hover {
+    box-shadow: 0 0 34px rgba(255, 44, 223, 0.82);
+  }
+
+  .btn-glass {
+    background: rgba(20, 8, 44, 0.72);
+    border: 1px solid var(--border);
+  }
+
+  .btn-glass:hover { border-color: var(--border-bright); }
+
+  .btn-nav {
+    padding: 0.54rem 1.15rem;
+    font-size: 0.85rem;
+    background: linear-gradient(90deg, rgba(255, 44, 223, 0.28), rgba(45, 125, 255, 0.28));
+    border: 1px solid var(--border-bright);
+  }
+
+  /* 3-Column Split Layout Around Center Dancer */
+  section {
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    padding: 4.25rem 0;
+  }
+
+  .split-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--center-lane) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .split-stage--top {
+    align-items: stretch;
+  }
+
+  .center-spacer {
+    min-height: 1px;
+    pointer-events: none;
+  }
+
+  .side-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    justify-content: space-between;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: rgba(255, 140, 245, 0.65);
+  }
+
+  .section-title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.14;
+    text-shadow: 0 2px 18px rgba(18, 4, 42, 0.75);
+  }
+
+  .section-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  .accent {
+    background: linear-gradient(90deg, #ff70f0, #ff2cdf, #5dc2ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Crisp Translucent Panels & Cards (No Blur, Harmonized Pink-Left / Blue-Right) */
+  .glass-panel {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 1.75rem;
+    box-shadow: 0 10px 30px rgba(6, 2, 18, 0.55);
+  }
+
+  .split-stage > .side-pane:first-child .glass-panel,
+  .split-stage > .side-pane:first-child .glass-card {
+    border-color: rgba(255, 58, 218, 0.45);
+    box-shadow: 0 10px 28px rgba(255, 32, 198, 0.14);
+  }
+
+  .split-stage > .side-pane:last-child .glass-panel,
+  .split-stage > .side-pane:last-child .glass-card,
+  .split-stage > .side-pane:last-child .highlight-item {
+    border-color: rgba(46, 168, 255, 0.45);
+    box-shadow: 0 10px 28px rgba(24, 144, 255, 0.14);
+  }
+
+  .cards-stack {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.35rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 8px 24px rgba(6, 2, 18, 0.45);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-3px);
+    background: var(--glass-hover);
+    border-color: var(--border-bright);
+    box-shadow: 0 0 28px rgba(255, 44, 223, 0.32);
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    color: #ff62ec;
+    filter: drop-shadow(0 0 10px rgba(255, 44, 223, 0.7));
+  }
+
+  .glass-card h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .glass-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    padding-top: 5.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .hero-stage {
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 3vw, 3rem);
+    display: grid;
+    grid-template-columns: minmax(0, 34.5vw) 1fr minmax(0, 28.5vw);
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-copy {
+    padding: 1rem 0;
+  }
+
+  .hero-copy .eyebrow {
+    font-size: 0.96rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 0.65rem;
+    text-shadow: 0 2px 12px rgba(8, 2, 20, 0.9);
+  }
+
+  .hero-title {
+    margin: 0.25rem 0 1rem;
+    font-size: clamp(2.15rem, 4.1vw, 4.4rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 24px rgba(8, 2, 20, 0.92);
+  }
+
+  .hero-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .hero-sub {
+    margin: 0;
+    max-width: 34rem;
+    color: #efe6ff;
+    font-size: clamp(1rem, 1.25vw, 1.22rem);
+    line-height: 1.55;
+    text-shadow: 0 2px 16px rgba(8, 2, 20, 0.95);
+  }
+
+  .hero-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: -6px;
+    bottom: -4px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pink), var(--cyan));
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.5rem;
+  }
+
+  .hero-actions .btn {
+    padding: 0.88rem 1.55rem;
+    font-size: 0.96rem;
+  }
+
+  .hero-highlights {
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .highlight-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: 16px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+  }
+
+  .highlight-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 44, 223, 0.24);
+    border: 1px solid var(--border-bright);
+    display: grid;
+    place-items: center;
+    color: #ff7df2;
+    flex-shrink: 0;
+  }
+
+  .highlight-item strong {
+    display: block;
+    font-size: 0.92rem;
+  }
+
+  .highlight-item span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Process Steps */
+  .step-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink), var(--blue));
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(255, 44, 223, 0.55);
+  }
+
+  /* Her Work Video Thumbnails (Aligned 2 Left + 2 Right) */
+  .thumb-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .work-thumb {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(6, 2, 18, 0.55);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .work-thumb:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-4px);
+    box-shadow: 0 0 28px rgba(255, 44, 223, 0.36);
+  }
+
+  .work-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .video-badge {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: linear-gradient(to top, rgba(22, 6, 54, 0.72) 0%, rgba(22, 6, 54, 0.12) 55%);
+    pointer-events: none;
+  }
+
+  .play-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 44, 223, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 18px rgba(255, 44, 223, 0.55);
+  }
+
+  .work-thumb--pending {
+    border-style: dashed;
+    border-color: rgba(255, 110, 240, 0.65);
+    padding: 1rem;
+    gap: 0.55rem;
+    background: linear-gradient(155deg, rgba(255, 44, 223, 0.2), rgba(36, 150, 255, 0.2));
+  }
+
+  .work-thumb--pending span {
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .work-thumb--pending small {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  /* Social & 3 Photos */
+  .social-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .icon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.58rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(42, 14, 86, 0.68);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 500;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+
+  .icon-pill:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 0 18px rgba(255, 44, 223, 0.35);
+  }
+
+  .polaroids {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 1rem 0;
+  }
+
+  .polaroid {
+    width: 154px;
+    background: #f9f4ff;
+    padding: 8px 8px 26px;
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(18, 4, 48, 0.6), 0 0 18px rgba(255, 44, 223, 0.2);
+  }
+
+  .polaroid:nth-child(1) { transform: rotate(-6deg); }
+  .polaroid:nth-child(2) { transform: rotate(1.5deg) translateY(-10px); z-index: 2; }
+  .polaroid:nth-child(3) { transform: rotate(6deg); }
+
+  .polaroid img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 20%;
+    border-radius: 4px;
+    display: block;
+  }
+
+  /* Contact */
+  .contact-list {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .contact-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .contact-form {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .contact-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+
+  .input-control,
+  .select-control,
+  .textarea-control {
+    width: 100%;
+    background: rgba(18, 7, 46, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 0.68rem 0.85rem;
+    color: #fff;
+    font: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-control::placeholder,
+  .textarea-control::placeholder {
+    color: rgba(227, 214, 250, 0.7);
+  }
+
+  .input-control:focus,
+  .select-control:focus,
+  .textarea-control:focus {
+    border-color: var(--pink);
+  }
+
+  .form-status {
+    margin: 0;
+    min-height: 1.2rem;
+    font-size: 0.84rem;
+    color: #93f5c4;
+    text-align: center;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid rgba(255, 118, 244, 0.25);
+    background: linear-gradient(90deg, rgba(32, 6, 44, 0.86), rgba(14, 6, 32, 0.86), rgba(8, 18, 52, 0.86));
+    padding: 1.75rem 0 1.4rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 980px) {
+    section {
+      min-height: auto;
+      padding: 4.5rem 0;
+    }
+    .split-stage,
+    .hero-stage {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .hero-copy {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.6rem;
+    }
+    .hero-line {
+      white-space: normal;
+    }
+    .center-spacer { display: none; }
+    .nav-links { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .contact-row,
+    .thumb-grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .polaroid { width: 98px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Subtle GPU Sharpening Filter for Crisp Facial Detail -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="faceSharpen" color-interpolation-filters="sRGB">
+        <feConvolveMatrix order="3" kernelMatrix="0 -0.12 0 -0.12 1.48 -0.12 0 -0.12 0" preserveAlpha="true"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Unified Full-Viewport Blended Scroll Animation Layer -->
+  <div class="animation-backdrop" aria-hidden="true">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <!-- Left & Right Content Layered Around the Center Dancer -->
+  <div class="page-content">
+    <nav class="navbar">
+      <div class="container nav-inner">
+        <a href="#home" class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13" cy="4" r="2"/>
+            <path d="M9 11l3-3 4 2 3-3"/>
+            <path d="M12 8v6l-4 6"/>
+            <path d="M12 14l4 5"/>
+          </svg>
+          <span>Zumba</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#work">Our Work</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="booking.html" class="btn btn-nav">Book a Session &rarr;</a>
+      </div>
+    </nav>
+
+    <!-- 1. Hero -->
+    <section class="hero" id="home">
+      <div class="hero-stage">
+        <div class="hero-copy">
+          <div class="eyebrow">Dance &bull; Sweat &bull; Smile</div>
+          <h1 class="hero-title">
+            <span class="hero-line">Feel the Beat</span>
+            <span class="hero-line">with <span class="accent hero-underline">Zumba!</span></span>
+          </h1>
+          <p class="hero-sub">
+            Get fit, have fun and boost your energy with personalized Zumba classes at home!
+          </p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn-gradient">Book a Free Consultation &rarr;</a>
+            <a href="booking.html" class="btn btn-glass">Free Trial Class &rarr;</a>
+          </div>
+        </div>
+
+        <div class="center-spacer"></div>
+
+        <div class="side-pane">
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <div class="highlight-dot">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              </div>
+              <div>
+                <strong>Personalized At-Home Classes</strong>
+                <span>Learn comfortably at your own pace</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <div class="highlight-dot">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg>
+              </div>
+              <div>
+                <strong>High-Energy Fitness Routines</strong>
+                <span>Zumba, Classical &amp; Free Style styles</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <div class="highlight-dot">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+              </div>
+              <div>
+                <strong>Scroll to Watch Her Dance</strong>
+                <span>Every scroll brings the choreography alive</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Dance Services -->
+    <section id="services">
+      <div class="container split-stage split-stage--top">
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Our Dance Services</div>
+            <h2 class="section-title">More Than Just <span class="accent">Zumba!</span></h2>
+            <p class="section-sub">Choose a style that matches your rhythm and fitness goals.</p>
+          </div>
+          <div class="cards-stack">
+            <article class="glass-card">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="4" r="2"/>
+                <path d="M7 9l5 2 5-3M12 11v5l-3 5M12 16l4 5"/>
+              </svg>
+              <div>
+                <h3>Zumba Dance</h3>
+                <p>Fun filled fitness with Zumba</p>
+              </div>
+            </article>
+            <article class="glass-card">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3c2 3 3 6 3 9s-1 5-3 7c-2-2-3-4-3-7s1-6 3-9z"/>
+                <path d="M5 11c3 0 5 2 7 6-3 1-6-1-7-6z"/>
+                <path d="M19 11c-3 0-5 2-7 6 3 1 6-1 7-6z"/>
+              </svg>
+              <div>
+                <h3>Bharatanatyam</h3>
+                <p>Grace in every move</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="center-spacer"></div>
+
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Tailored Training</div>
+            <h2 class="section-title">Every Move <span class="accent">Counts!</span></h2>
+            <p class="section-sub">Guided sessions designed for beginners and seasoned dancers alike.</p>
+          </div>
+          <div class="cards-stack">
+            <article class="glass-card">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="5" r="1.8"/>
+                <circle cx="16" cy="5" r="1.8"/>
+                <path d="M7 20l2-7 3-2 4 2 2 7M9 9v4M16 9v4"/>
+              </svg>
+              <div>
+                <h3>Classical Dance</h3>
+                <p>Tradition in motion</p>
+              </div>
+            </article>
+            <article class="glass-card">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="4" r="2"/>
+                <path d="M8 9l4 2 5-2M12 11c-1 3-3 5-2 9M12 11c2 3 4 5 3 9"/>
+              </svg>
+              <div>
+                <h3>Free Style Dance</h3>
+                <p>Express yourself</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How It Works -->
+    <section id="how-it-works">
+      <div class="container split-stage split-stage--top">
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Our Work Process</div>
+            <h2 class="section-title">How It <span class="accent">Works?</span></h2>
+            <p class="section-sub">Simple Steps to Start Your Zumba Journey</p>
+          </div>
+          <div class="cards-stack">
+            <div class="glass-card">
+              <span class="step-badge">1</span>
+              <div>
+                <h3>Free Consultation</h3>
+                <p>Discuss your needs online or in person</p>
+              </div>
+            </div>
+            <div class="glass-card">
+              <span class="step-badge">2</span>
+              <div>
+                <h3>Share Requirements</h3>
+                <p>Confirm your plan and make payment</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-spacer"></div>
+
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Ready to Start</div>
+            <h2 class="section-title">Dance From <span class="accent">Home!</span></h2>
+            <p class="section-sub">Pick a date and time slot that fits seamlessly into your routine.</p>
+          </div>
+          <div class="cards-stack">
+            <div class="glass-card">
+              <span class="step-badge">3</span>
+              <div>
+                <h3>Start Sessions</h3>
+                <p>Get personalized Zumba classes at home</p>
+              </div>
+            </div>
+            <div class="glass-card">
+              <span class="step-badge">4</span>
+              <div>
+                <h3>Dance &amp; Stay Fit</h3>
+                <p>Enjoy your journey!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Her Work (Aligned Video Reel Thumbnails + 4th Slot Ready) -->
+    <section id="work">
+      <div class="container split-stage split-stage--top">
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Her Work</div>
+            <h2 class="section-title">Dance <span class="accent">Videos</span></h2>
+            <p class="section-sub">Watch her high-energy choreography, reels, and training highlights.</p>
+          </div>
+          <div class="thumb-grid-2">
+            <a class="work-thumb" href="https://www.instagram.com/juliet__japoo?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+              <img src="assets/work_1.jpg" alt="Dance video 1" loading="lazy">
+              <div class="video-badge">
+                <div class="play-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="7,4 20,12 7,20"/></svg>
+                </div>
+              </div>
+            </a>
+            <a class="work-thumb" href="https://www.instagram.com/juliet__japoo?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+              <img src="assets/work_2.jpg" alt="Dance video 2" loading="lazy">
+              <div class="video-badge">
+                <div class="play-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="7,4 20,12 7,20"/></svg>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="center-spacer"></div>
+
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Instagram Reels</div>
+            <h2 class="section-title">Feel the <span class="accent">Energy!</span></h2>
+            <p class="section-sub">Tap any video reel to watch her latest grooves on Instagram.</p>
+          </div>
+          <div class="thumb-grid-2">
+            <a class="work-thumb" href="https://www.instagram.com/juliet__japoo?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+              <img src="assets/work_3.jpg" alt="Dance video 3" loading="lazy">
+              <div class="video-badge">
+                <div class="play-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="7,4 20,12 7,20"/></svg>
+                </div>
+              </div>
+            </a>
+            <a class="work-thumb" href="https://www.instagram.com/juliet__japoo?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+              <img src="assets/work_4.jpg" alt="Dance video 4" loading="lazy">
+              <div class="video-badge">
+                <div class="play-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="7,4 20,12 7,20"/></svg>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Stay Connected & 3 Photos -->
+    <section id="social">
+      <div class="container split-stage">
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Follow Our Journey</div>
+            <h2 class="section-title">Stay Connected<br>on <span class="accent">Social Media!</span></h2>
+            <p class="section-sub">
+              Get inspired, watch new routines and be a part of our Zumba community.
+            </p>
+            <div class="social-icons">
+              <a href="https://www.instagram.com/juliet__japoo?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="icon-pill" data-social="instagram">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+                <span>@juliet__japoo</span>
+              </a>
+              <a href="https://wa.me/919361007595" target="_blank" rel="noopener noreferrer" class="icon-pill" data-social="whatsapp">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+                <span>+91 93610 07595</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-spacer"></div>
+
+        <div class="side-pane">
+          <div class="polaroids">
+            <div class="polaroid">
+              <img src="assets/photo_1.jpg" alt="Juliet portrait 1" loading="lazy">
+            </div>
+            <div class="polaroid">
+              <img src="assets/photo_2.jpg" alt="Juliet portrait 2" loading="lazy">
+            </div>
+            <div class="polaroid">
+              <img src="assets/photo_3.jpg" alt="Juliet portrait 3" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Get in Touch -->
+    <section id="contact">
+      <div class="container split-stage">
+        <div class="side-pane">
+          <div class="glass-panel">
+            <div class="eyebrow">Get in Touch</div>
+            <h2 class="section-title">Let's Start Your<br>Zumba Journey <span class="accent">Today!</span></h2>
+            <p class="section-sub">
+              Have questions? Drop us a message and let's dance together!
+            </p>
+            <ul class="contact-list">
+              <li>
+                <span class="highlight-dot" style="width:30px;height:30px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L9 10.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z"/></svg>
+                </span>
+                <a href="https://wa.me/919361007595" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">+91 93610 07595</a>
+              </li>
+              <li>
+                <span class="highlight-dot" style="width:30px;height:30px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+                </span>
+                <a href="https://www.instagram.com/juliet__japoo?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">@juliet__japoo</a>
+              </li>
+              <li>
+                <span class="highlight-dot" style="width:30px;height:30px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                </span>
+                <span>Chennai, India</span>
+              </li>
+            </ul>
+            <div style="margin-top: 1.25rem;">
+              <a href="booking.html" class="btn btn-gradient">Book a Free Trial Class &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-spacer"></div>
+
+        <div class="side-pane">
+          <form class="glass-panel contact-form" id="contactForm">
+            <div class="contact-row">
+              <input type="text" class="input-control" id="contactName" placeholder="Your Name" required>
+              <input type="tel" class="input-control" id="contactPhone" placeholder="Phone Number" required>
+            </div>
+            <select class="select-control" id="contactService" required>
+              <option value="">Select Service</option>
+              <option value="Zumba Dance">Zumba Dance</option>
+              <option value="Bharatanatyam">Bharatanatyam</option>
+              <option value="Classical Dance">Classical Dance</option>
+              <option value="Free Style Dance">Free Style Dance</option>
+            </select>
+            <textarea class="textarea-control" id="contactMessage" rows="3" placeholder="Your Message..."></textarea>
+            <button type="submit" class="btn btn-gradient">Send via WhatsApp &rarr;</button>
+            <p class="form-status" id="contactStatus"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container footer-inner">
+        <a href="#home" class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13" cy="4" r="2"/>
+            <path d="M9 11l3-3 4 2 3-3"/>
+            <path d="M12 8v6l-4 6"/>
+            <path d="M12 14l4 5"/>
+          </svg>
+          <span>Zumba</span>
+        </a>
+        <span>Dance &bull; Fitness &bull; Happiness</span>
+        <span>&copy; 2025 Zumba. All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  /* Smooth Full-Viewport 16:9 Video Scroll-Scrubbed Canvas Background */
+  const FRAME_COUNT = 240;
+  const DAMPING = 20;
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  const frames = new Array(FRAME_COUNT);
+  const ready = new Uint8Array(FRAME_COUNT);
+
+  let targetProgress = 0;
+  let currentProgress = 0;
+  let drawnIndex = -1;
+  let rafId = 0;
+  let lastTime = 0;
+
+  function clamp(v, min, max) {
+    return v < min ? min : v > max ? max : v;
+  }
+
+  function getScrollProgress() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll <= 0) return 0;
+    return clamp(window.scrollY / maxScroll, 0, 1);
+  }
+
+  function findNearestReady(index) {
+    if (ready[index]) return index;
+    for (let offset = 1; offset < FRAME_COUNT; offset++) {
+      if (index - offset >= 0 && ready[index - offset]) return index - offset;
+      if (index + offset < FRAME_COUNT && ready[index + offset]) return index + offset;
+    }
+    return -1;
+  }
+
+  function drawFrame(index, force = false) {
+    const resolved = findNearestReady(index);
+    if (resolved === -1) return;
+    if (!force && resolved === drawnIndex) return;
+
+    const img = frames[resolved];
+    const cw = canvas.width;
+    const ch = canvas.height;
+    if (!cw || !ch || !img.naturalWidth) return;
+
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const scale = Math.max(cw / iw, ch / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (cw - dw) * 0.5;
+    const dy = 0;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#070212';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, dx, dy, dw, dh);
+    drawnIndex = resolved;
+  }
+
+  function tick(now) {
+    rafId = 0;
+    if (!lastTime) lastTime = now;
+    const dt = Math.min((now - lastTime) * 0.001, 0.05);
+    lastTime = now;
+
+    const diff = targetProgress - currentProgress;
+    if (Math.abs(diff) < 0.00015) {
+      currentProgress = targetProgress;
+    } else {
+      const alpha = 1 - Math.exp(-DAMPING * dt);
+      currentProgress += diff * alpha;
+    }
+
+    const frameIndex = Math.min(
+      FRAME_COUNT - 1,
+      Math.round(currentProgress * (FRAME_COUNT - 1))
+    );
+    drawFrame(frameIndex);
+
+    if (currentProgress !== targetProgress) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      lastTime = 0;
+    }
+  }
+
+  function scheduleTick() {
+    if (!rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function onScroll() {
+    targetProgress = getScrollProgress();
+    scheduleTick();
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    targetProgress = getScrollProgress();
+    const frameIndex = Math.min(
+      FRAME_COUNT - 1,
+      Math.round(currentProgress * (FRAME_COUNT - 1))
+    );
+    drawFrame(frameIndex, true);
+  }
+
+  function preloadFrames() {
+    const queue = [];
+    for (let i = 0; i < FRAME_COUNT; i += 8) queue.push(i);
+    for (let i = 0; i < FRAME_COUNT; i++) {
+      if (i % 8 !== 0) queue.push(i);
+    }
+
+    let cursor = 0;
+    const WORKERS = 12;
+
+    function loadNext() {
+      if (cursor >= queue.length) return;
+      const i = queue[cursor++];
+      const img = new Image();
+      img.decoding = 'async';
+      frames[i] = img;
+
+      const finish = () => {
+        if (img.naturalWidth) {
+          ready[i] = 1;
+          const targetIndex = Math.min(
+            FRAME_COUNT - 1,
+            Math.round(currentProgress * (FRAME_COUNT - 1))
+          );
+          if (drawnIndex === -1 || i === targetIndex) {
+            drawFrame(targetIndex, true);
+          }
+        }
+        loadNext();
+      };
+
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(finish, finish);
+        } else {
+          finish();
+        }
+      };
+      img.onerror = loadNext;
+      img.src = `frames/frame_${String(i + 1).padStart(4, '0')}.jpg`;
+    }
+
+    for (let w = 0; w < WORKERS; w++) loadNext();
+  }
+
+  targetProgress = getScrollProgress();
+  currentProgress = targetProgress;
+
+  resize();
+  preloadFrames();
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', resize, { passive: true });
+
+  /* Contact Form -> WhatsApp */
+  document.getElementById('contactForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('contactName').value.trim();
+    const phone = document.getElementById('contactPhone').value.trim();
+    const service = document.getElementById('contactService').value;
+    const message = document.getElementById('contactMessage').value.trim();
+    const text = `Hi! I'm ${name} (${phone}). I'm interested in ${service}.${message ? ' ' + message : ''}`;
+    window.open(`https://wa.me/919361007595?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    document.getElementById('contactStatus').textContent =
+      `Opening WhatsApp for your ${service} inquiry...`;
+    e.target.reset();
+  });
+})();
+</script>
+</body>
+</html>
